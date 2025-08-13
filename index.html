@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Examen de Prueba AWS Cloud Practitioner (CLF-C02)</title>
+	<style>
+		body {
+			font-family: Arial, sans-serif;
+			margin: 20px;
+			background-color: #f4f4f4;
+			color: #333;
+		}
+		.container {
+			background-color: #fff;
+			padding: 25px;
+			border-radius: 8px;
+			box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+			max-width: 800px;
+			margin: 20px auto;
+		}
+		h1 {
+			color: #232F3E;
+			text-align: center;
+			margin-bottom: 30px;
+		}
+		.question-container {
+			margin-bottom: 20px;
+		}
+		.question-text {
+			font-size: 1.2em;
+			margin-bottom: 15px;
+			font-weight: bold;
+		}
+		.options label {
+			display: block;
+			margin-bottom: 10px;
+			cursor: pointer;
+			padding: 8px;
+			border: 1px solid #ddd;
+			border-radius: 4px;
+			transition: background-color 0.3s ease;
+		}
+		.options label:hover {
+			background-color: #f0f0f0;
+		}
+		.options input[type="radio"] {
+			margin-right: 10px;
+		}
+		.feedback {
+			margin-top: 15px;
+			padding: 10px;
+			border-radius: 4px;
+			font-weight: bold;
+		}
+		.feedback.correct {
+			background-color: #d4edda;
+			color: #155724;
+			border-color: #c3e6cb;
+		}
+		.feedback.incorrect {
+			background-color: #f8d7da;
+			color: #721c24;
+			border-color: #f5c6cb;
+		}
+		.button-container {
+			text-align: right;
+			margin-top: 20px;
+		}
+		button {
+			background-color: #FF9900;
+			color: white;
+			padding: 12px 25px;
+			border: none;
+			border-radius: 5px;
+			cursor: pointer;
+			font-size: 1em;
+			transition: background-color 0.3s ease;
+		}
+		button:hover {
+			background-color: #e68a00;
+		}
+		button:disabled {
+			background-color: #cccccc;
+			cursor: not-allowed;
+		}
+		.score-container {
+			margin-top: 30px;
+			padding: 15px;
+			border-top: 1px solid #eee;
+			text-align: center;
+			font-size: 1.1em;
+			color: #555;
+		}
+		.score-container span.correct {
+			color: #155724;
+			font-weight: bold;
+		}
+		.score-container span.incorrect {
+			color: #721c24;
+			font-weight: bold;
+		}
+		.explanation {
+			margin-top: 10px;
+			font-style: italic;
+			color: #666;
+			display: none; /* Oculta la explicación por defecto */
+		}
+
+		.explanation_error {
+			margin-top: 10px;
+			font-style: italic;
+			color: #666;
+			font-size: 12px;
+		}
+	</style>
+</head>
+<body>
+	<div class="container">
+		<h1>Examen de Prueba AWS Cloud Practitioner (CLF-C02)</h1>
+		<div id="quiz-container">
+			<div class="question-container">
+				<div id="question-number" style="font-weight: bold; margin-bottom: 10px;"></div>
+				<div class="question-text" id="question"></div>
+				<div class="options" id="options"></div>
+				<div class="feedback" id="feedback"></div>
+				<div class="explanation" id="explanation"></div>
+			</div>
+			<div class="button-container">
+				<button id="submit-answer">Comprobar Respuesta</button>
+				<button id="next-question" style="display: none;">Siguiente Pregunta</button>
+			</div>
+		</div>
+		<div class="score-container">
+			Aciertos: <span id="correct-count" class="correct">0</span> | Errores: <span id="incorrect-count" class="incorrect">0</span>
+		</div>
+		<div id="quiz-end-message" style="display: none; text-align: center; font-size: 1.5em; color: #232F3E; margin-top: 50px;">
+			¡Has completado el examen!
+			<p>Tu puntuación final es: <span id="final-score"></span></p>
+			<p>Calificación: <span id="calificacion-final">0</span></p>
+			<button onclick="location.reload()" style="margin-top: 20px;">Reiniciar Examen</button>
+			<br>
+			<button onclick="errorLoad()" style="margin-top: 20px; display: none;" id="btn_errores">Mostrar Errores</button>
+		</div>
+
+		<div id="quiz-error-container" style="display: none; text-align: center; font-size: 1.5em; color: #232F3E; margin-top: 50px;">
+	</div>
+
+	<script>
+		// Array de preguntas
+		// DEBES AGREGAR AQUÍ AL MENOS 50 PREGUNTAS MÁS, SIGUIENDO ESTE FORMATO
+		const questions = [
+			{
+				question: "¿Qué es una Zona de Disponibilidad (AZ) en AWS?",
+				options: [
+					"Una ubicación geográfica separada con múltiples centros de datos",
+					"Un centro de datos aislado dentro de una Región, diseñado para ser tolerante a fallos",
+					"Un servicio de red que aísla los recursos",
+					"Un grupo de servidores que comparten el mismo almacenamiento"
+				],
+				answer: "Un centro de datos aislado dentro de una Región, diseñado para ser tolerante a fallos",
+				explanation: "Una Zona de Disponibilidad es uno o más centros de datos discretos con energía, redes y conectividad independientes, lo que permite crear arquitecturas altamente disponibles y tolerantes a fallos."
+			},
+			{
+				question: "¿Cuál de los siguientes es un beneficio clave de la computación en la nube de AWS?",
+				options: [
+					"Control total sobre la infraestructura física",
+					"Reducción de la agilidad y el tiempo de comercialización",
+					"Eliminación de la necesidad de preaprovisionar capacidad",
+					"Limitación a un solo centro de datos"
+				],
+				answer: "Eliminación de la necesidad de preaprovisionar capacidad",
+				explanation: "La computación en la nube de AWS permite escalar recursos rápidamente, eliminando la necesidad de estimar y comprar hardware con mucha antelación."
+			},
+			{
+				question: "¿Qué servicio de AWS se utiliza para almacenar objetos de forma altamente duradera y escalable?",
+				options: [
+					"Amazon EC2",
+					"Amazon S3",
+					"Amazon RDS",
+					"Amazon VPC"
+				],
+				answer: "Amazon S3",
+				explanation: "Amazon S3 (Simple Storage Service) es un servicio de almacenamiento de objetos diseñado para ofrecer una gran durabilidad, disponibilidad y escalabilidad."
+			},
+			{
+				question: "¿Qué modelo de precios sigue AWS para la mayoría de sus servicios?",
+				options: [
+					"Pago único por uso ilimitado",
+					"Pago por capacidad fija anual",
+					"Pago por uso (pay-as-you-go)",
+					"Modelo de suscripción con tarifa plana"
+				],
+				answer: "Pago por uso (pay-as-you-go)",
+				explanation: "AWS cobra por la mayoría de sus servicios según el uso real, lo que permite a los clientes pagar solo por los recursos que consumen."
+			},
+			{
+				question: "¿Cuál es el concepto de 'Región' en AWS?",
+				options: [
+					"Un grupo de servidores ubicados en un solo centro de datos",
+					"Una ubicación geográfica física que tiene múltiples zonas de disponibilidad aisladas entre sí",
+					"Una red virtual privada dentro de AWS",
+					"Un servicio que permite ejecutar código sin aprovisionar servidores"
+				],
+				answer: "Una ubicación geográfica física que tiene múltiples zonas de disponibilidad aisladas entre sí",
+				explanation: "Las Regiones de AWS son ubicaciones geográficas separadas que consisten en varias Zonas de Disponibilidad, lo que proporciona aislamiento de fallos y baja latencia."
+			},
+			{
+				question: "¿Qué servicio de base de datos relacional gestionado ofrece AWS?",
+				options: [
+					"Amazon DynamoDB",
+					"Amazon Redshift",
+					"Amazon RDS",
+					"Amazon SQS"
+				],
+				answer: "Amazon RDS",
+				explanation: "Amazon Relational Database Service (RDS) es un servicio de base de datos relacional gestionado que facilita la configuración, operación y escalado de una base de datos relacional en la nube."
+			},            
+			{
+				question: "¿Cuál es el modelo de responsabilidad compartida de AWS?",
+				options: [
+					"AWS es responsable de todo, el cliente no tiene ninguna responsabilidad de seguridad",
+					"El cliente es responsable de todo, AWS no tiene ninguna responsabilidad de seguridad",
+					"AWS es responsable de la seguridad 'de la nube', el cliente es responsable de la seguridad 'en la nube'",
+					"Ambos, AWS y el cliente, comparten la misma responsabilidad sobre todos los aspectos de seguridad"
+				],
+				answer: "AWS es responsable de la seguridad 'de la nube', el cliente es responsable de la seguridad 'en la nube'",
+				explanation: "AWS es responsable de proteger la infraestructura subyacente que ejecuta los servicios en la nube (seguridad 'de la nube'), mientras que el cliente es responsable de la seguridad de sus datos y recursos dentro de la nube (seguridad 'en la nube')."
+			},
+			{
+				question: "¿Qué servicio de AWS se utiliza para la monitorización de recursos y aplicaciones, y para recopilar métricas?",
+				options: [
+					"AWS Config",
+					"AWS CloudFormation",
+					"Amazon CloudWatch",
+					"AWS Trusted Advisor"
+				],
+				answer: "Amazon CloudWatch",
+				explanation: "Amazon CloudWatch es un servicio de monitoreo para recursos de AWS y las aplicaciones que ejecuta en AWS. Permite recopilar y rastrear métricas, recopilar y monitorear archivos de registro, y configurar alarmas."
+			},
+			{
+				question: "¿Qué beneficio se obtiene al utilizar Amazon S3 para el almacenamiento de archivos estáticos de un sitio web?",
+				options: [
+					"Mayor latencia de acceso a los datos",
+					"Menor durabilidad de los datos",
+					"Alta disponibilidad y escalabilidad",
+					"Necesidad de gestionar la infraestructura del servidor"
+				],
+				answer: "Alta disponibilidad y escalabilidad",
+				explanation: "Amazon S3 ofrece alta disponibilidad, durabilidad y escalabilidad para el almacenamiento de datos, lo que lo hace ideal para sitios web estáticos."
+			},
+			{
+				question: "¿Qué herramienta de AWS proporciona orientación sobre las mejores prácticas para optimizar los costos, la seguridad y el rendimiento?",
+				options: [
+					"AWS IAM",
+					"AWS CloudTrail",
+					"AWS Trusted Advisor",
+					"AWS Personal Health Dashboard"
+				],
+				answer: "AWS Trusted Advisor",
+				explanation: "AWS Trusted Advisor es una herramienta que inspecciona tu entorno de AWS y ofrece recomendaciones para optimizar costos, mejorar el rendimiento, aumentar la seguridad y la tolerancia a fallos."
+			},
+			 {
+				question: "¿Cuál es el propósito principal de AWS Identity and Access Management (IAM)?",
+				options: [
+					"Almacenar datos en la nube de forma segura.",
+					"Gestionar el acceso de usuarios y permisos a los recursos de AWS.",
+					"Monitorear la actividad de la red en tiempo real.",
+					"Desplegar aplicaciones de forma automática."
+				],
+				answer: "Gestionar el acceso de usuarios y permisos a los recursos de AWS.",
+				explanation: "IAM permite controlar quién está autenticado y autorizado (permisos) para usar los recursos de AWS. Con IAM, puedes crear y gestionar usuarios y grupos de AWS, y usar los permisos para permitir y denegar su acceso a los recursos de AWS."
+			},
+			{
+				question: "¿Qué servicio de cómputo en AWS permite ejecutar código sin tener que aprovisionar ni administrar servidores?",
+				options: [
+					"Amazon EC2",
+					"AWS Lambda",
+					"Amazon ECS",
+					"AWS Elastic Beanstalk"
+				],
+				answer: "AWS Lambda",
+				explanation: "AWS Lambda es un servicio de computación sin servidor que te permite ejecutar código sin aprovisionar ni administrar servidores. Se escala automáticamente y solo pagas por el tiempo de cómputo consumido."
+			},
+			{
+				question: "¿Qué es un Security Group en AWS EC2?",
+				options: [
+					"Un conjunto de reglas que controlan el tráfico entrante y saliente para una o más instancias EC2.",
+					"Un grupo de usuarios de IAM con permisos de seguridad elevados.",
+					"Un servicio para almacenar copias de seguridad de datos de forma segura.",
+					"Un tipo de cifrado para proteger los datos en tránsito."
+				],
+				answer: "Un conjunto de reglas que controlan el tráfico entrante y saliente para una o más instancias EC2.",
+				explanation: "Un Security Group actúa como un firewall virtual que controla el tráfico a nivel de instancia para instancias de Amazon EC2. Puedes especificar las reglas de entrada y salida que permiten o deniegan el tráfico."
+			},
+			{
+				question: "¿Cuál de los siguientes es un modelo de precios para instancias de Amazon EC2 que permite descuentos significativos a cambio de un compromiso de uso por 1 o 3 años?",
+				options: [
+					"Instancias bajo demanda (On-Demand Instances)",
+					"Instancias de spot (Spot Instances)",
+					"Instancias reservadas (Reserved Instances)",
+					"Host dedicados (Dedicated Hosts)"
+				],
+				answer: "Instancias reservadas (Reserved Instances)",
+				explanation: "Las Instancias Reservadas (RI) ofrecen un descuento significativo (hasta el 75%) en comparación con las instancias bajo demanda a cambio de un compromiso de uso por un período de 1 o 3 años."
+			},
+			{
+				question: "¿Qué servicio de red de AWS permite a los clientes crear una red virtual privada (VPC) aislada lógicamente dentro de la nube de AWS?",
+				options: [
+					"Amazon Route 53",
+					"AWS Direct Connect",
+					"Amazon Virtual Private Cloud (VPC)",
+					"AWS Transit Gateway"
+				],
+				answer: "Amazon Virtual Private Cloud (VPC)",
+				explanation: "Amazon VPC te permite aprovisionar una sección lógicamente aislada de la nube de AWS donde puedes lanzar recursos de AWS en una red virtual que defines."
+			},
+			{
+				question: "¿Qué servicio de AWS ofrece un sistema de nombres de dominio (DNS) escalable y de alta disponibilidad?",
+				options: [
+					"Amazon CloudFront",
+					"Amazon Route 53",
+					"AWS Global Accelerator",
+					"Amazon API Gateway"
+				],
+				answer: "Amazon Route 53",
+				explanation: "Amazon Route 53 es un servicio web de DNS en la nube altamente disponible y escalable. Puedes usarlo para registrar nombres de dominio, enrutar el tráfico de internet a los recursos de tus aplicaciones y verificar el estado de tus recursos."
+			},
+			{
+				question: "¿Cuál de las siguientes es una responsabilidad del cliente bajo el modelo de responsabilidad compartida de AWS para un servicio IaaS como EC2?",
+				options: [
+					"Seguridad física de los centros de datos de AWS.",
+					"Mantenimiento del hardware de los servidores subyacentes.",
+					"Parcheo del sistema operativo de las instancias EC2.",
+					"Gestión de la infraestructura de red de AWS."
+				],
+				answer: "Parcheo del sistema operativo de las instancias EC2.",
+				explanation: "Para servicios IaaS (Infraestructura como Servicio) como EC2, el cliente es responsable del sistema operativo invitado (incluido el parcheo y la configuración), el software de la aplicación y la configuración del Security Group del firewall."
+			},
+			{
+				question: "¿Qué servicio de AWS se recomienda para la auditoría y el registro de la actividad de la cuenta de AWS y las llamadas a la API?",
+				options: [
+					"Amazon CloudWatch",
+					"AWS CloudTrail",
+					"AWS Config",
+					"AWS Inspector"
+				],
+				answer: "AWS CloudTrail",
+				explanation: "AWS CloudTrail habilita el gobierno, el cumplimiento y la auditoría operativa de tu cuenta de AWS al registrar las acciones realizadas por un usuario, un rol o un servicio de AWS."
+			},
+			{
+				question: "¿Cuál es el propósito de las 'Instancias de Spot' de Amazon EC2?",
+				options: [
+					"Ofrecer la máxima disponibilidad para cargas de trabajo críticas.",
+					"Proporcionar capacidad informática a bajo costo para cargas de trabajo tolerantes a fallos.",
+					"Garantizar la capacidad de instancia dedicada para cumplir con requisitos de conformidad.",
+					"Ofrecer descuentos a cambio de un compromiso de uso a largo plazo."
+				],
+				answer: "Proporcionar capacidad informática a bajo costo para cargas de trabajo tolerantes a fallos.",
+				explanation: "Las instancias de spot de Amazon EC2 permiten pujar por la capacidad de EC2 no utilizada, lo que puede reducir significativamente los costos de computación. Son adecuadas para cargas de trabajo flexibles que pueden tolerar interrupciones, como el procesamiento por lotes o la computación intensiva."
+			},
+			{
+				question: "¿Qué servicio de AWS permite a las organizaciones lograr un alto rendimiento, baja latencia y confiabilidad para las comunicaciones de red entre sus instalaciones y AWS?",
+				options: [
+					"AWS VPN",
+					"AWS Direct Connect",
+					"Amazon Connect",
+					"AWS Snowball"
+				],
+				answer: "AWS Direct Connect",
+				explanation: "AWS Direct Connect establece una conexión de red dedicada desde tus instalaciones directamente a AWS. Esto puede reducir los costos de red, aumentar el rendimiento del ancho de banda y proporcionar una experiencia de red más consistente que las conexiones basadas en Internet."
+			},
+			{
+				question: "¿Qué servicio de base de datos NoSQL gestionado ofrece AWS?",
+				options: [
+					"Amazon Aurora",
+					"Amazon Neptune",
+					"Amazon DynamoDB",
+					"Amazon Redshift"
+				],
+				answer: "Amazon DynamoDB",
+				explanation: "Amazon DynamoDB es un servicio de base de datos de documentos y clave-valor que ofrece un rendimiento de milisegundos de un solo dígito a cualquier escala. Es una base de datos NoSQL totalmente administrada."
+			},
+			{
+				question: "¿Qué servicio de AWS permite el balanceo de carga automático del tráfico de aplicaciones a través de múltiples instancias EC2?",
+				options: [
+					"Amazon CloudFront",
+					"AWS Auto Scaling",
+					"Elastic Load Balancing (ELB)",
+					"Amazon SQS"
+				],
+				answer: "Elastic Load Balancing (ELB)",
+				explanation: "Elastic Load Balancing (ELB) distribuye automáticamente el tráfico de las aplicaciones entrantes a través de varias instancias EC2. Esto mejora la disponibilidad y escalabilidad de tu aplicación."
+			},
+			{
+				question: "¿Cuál es el concepto de 'Infraestructura como código' (IaC) en AWS?",
+				options: [
+					"La capacidad de ejecutar servidores virtuales en AWS.",
+					"La gestión y el aprovisionamiento de recursos de infraestructura mediante código, en lugar de procesos manuales.",
+					"El uso de contenedores para desplegar aplicaciones.",
+					"La automatización de la facturación de los servicios de AWS."
+				],
+				answer: "La gestión y el aprovisionamiento de recursos de infraestructura mediante código, en lugar de procesos manuales.",
+				explanation: "La Infraestructura como Código (IaC) es una práctica que permite definir y gestionar la infraestructura de TI (redes, máquinas virtuales, balanceadores de carga, etc.) utilizando archivos de configuración legibles por máquina, en lugar de configuraciones de hardware físicas o herramientas de configuración interactivas."
+			},
+			{
+				question: "¿Qué servicio de AWS es un servicio de entrega de contenido (CDN) que acelera la distribución de contenido web estático y dinámico a los usuarios?",
+				options: [
+					"Amazon S3",
+					"Amazon CloudFront",
+					"Amazon Route 53",
+					"AWS Global Accelerator"
+				],
+				answer: "Amazon CloudFront",
+				explanation: "Amazon CloudFront es un servicio de red de entrega de contenido (CDN) que acelera la distribución de contenido estático y dinámico, como .html, .css, .js y archivos de imagen, a tus usuarios."
+			},
+			{
+				question: "¿Qué herramientas o servicios de AWS pueden ayudar a los clientes a migrar bases de datos existentes a AWS?",
+				options: [
+					"AWS CodeDeploy y AWS CodePipeline",
+					"AWS Database Migration Service (DMS) y AWS Schema Conversion Tool (SCT)",
+					"Amazon Kinesis y AWS Glue",
+					"Amazon Redshift y Amazon EMR"
+				],
+				answer: "AWS Database Migration Service (DMS) y AWS Schema Conversion Tool (SCT)",
+				explanation: "AWS DMS ayuda a migrar bases de datos a AWS de forma rápida y segura, mientras que AWS SCT convierte automáticamente el esquema de la base de datos y la mayor parte del código de la aplicación de un motor de base de datos a otro."
+			},
+			{
+				question: "¿Qué representa el 'Cost Explorer' en AWS?",
+				options: [
+					"Un servicio para monitorizar el rendimiento de las aplicaciones.",
+					"Una herramienta para visualizar, comprender y gestionar tus gastos de AWS a lo largo del tiempo.",
+					"Un servicio para la auditoría de seguridad de tu cuenta.",
+					"Una base de datos de costos de todos los servicios de AWS."
+				],
+				answer: "Una herramienta para visualizar, comprender y gestionar tus gastos de AWS a lo largo del tiempo.",
+				explanation: "AWS Cost Explorer te permite visualizar, comprender y gestionar tus costos y uso de AWS a lo largo del tiempo. Puedes analizar el uso de los recursos de AWS y el costo de los recursos."
+			},
+			{
+				question: "¿Qué es AWS Marketplace?",
+				options: [
+					"Una tienda física para comprar hardware de AWS.",
+					"Una tienda digital que ofrece miles de listados de software de proveedores de software independientes (ISV) que se ejecutan en AWS.",
+					"Un servicio para vender productos de tu propia empresa.",
+					"Una plataforma para contratar consultores de AWS."
+				],
+				answer: "Una tienda digital que ofrece miles de listados de software de proveedores de software independientes (ISV) que se ejecutan en AWS.",
+				explanation: "AWS Marketplace es un catálogo de software seleccionado por proveedores de software independientes que facilita la búsqueda, compra y el despliegue de software que se ejecuta en AWS."
+			},
+			{
+				question: "¿Qué servicio de AWS ayuda a evaluar la conformidad de las configuraciones de los recursos de AWS con las políticas y directrices?",
+				options: [
+					"AWS CloudTrail",
+					"AWS Config",
+					"Amazon GuardDuty",
+					"AWS Inspector"
+				],
+				answer: "AWS Config",
+				explanation: "AWS Config proporciona un inventario detallado de tus recursos de AWS, un historial de configuración y notificaciones de eventos de cambios. También te permite evaluar la conformidad de tus recursos con las políticas."
+			},
+			{
+				question: "¿Qué es un 'Grupo de Auto Scaling' en AWS?",
+				options: [
+					"Un grupo de usuarios de IAM que se escalan automáticamente.",
+					"Un grupo de instancias de EC2 que se escalan automáticamente hacia arriba o hacia abajo según la demanda.",
+					"Un conjunto de bases de datos que se replican automáticamente.",
+					"Un servicio para ajustar automáticamente los precios de las instancias."
+				],
+				answer: "Un grupo de instancias de EC2 que se escalan automáticamente hacia arriba o hacia abajo según la demanda.",
+				explanation: "Un grupo de Auto Scaling contiene una colección de instancias de Amazon EC2 que se tratan como una unidad lógica con fines de escalado y administración de instancias. Puedes configurar políticas para agregar o eliminar instancias automáticamente."
+			},
+			{
+				question: "¿Qué servicio de AWS se utiliza para enviar y recibir mensajes entre componentes de una aplicación de forma desacoplada?",
+				options: [
+					"Amazon SQS",
+					"Amazon SNS",
+					"Amazon Kinesis",
+					"AWS Step Functions"
+				],
+				answer: "Amazon SQS",
+				explanation: "Amazon Simple Queue Service (SQS) es un servicio de cola de mensajes totalmente administrado que permite desacoplar y escalar microservicios, sistemas distribuidos y aplicaciones sin servidor."
+			},
+			{
+				question: "¿Cuál de los siguientes es un servicio de almacenamiento de archivos compartido que se puede montar en varias instancias EC2 simultáneamente?",
+				options: [
+					"Amazon S3",
+					"Amazon EBS",
+					"Amazon EFS",
+					"Amazon Glacier"
+				],
+				answer: "Amazon EFS",
+				explanation: "Amazon Elastic File System (EFS) proporciona un almacenamiento de archivos simple, escalable y elástico para cargas de trabajo basadas en la nube y en las instalaciones de AWS. Se puede montar en múltiples instancias EC2 simultáneamente."
+			},
+			{
+				question: "¿Qué servicio de AWS permite a los desarrolladores y administradores de sistemas automatizar el despliegue de software en una variedad de servicios de AWS?",
+				options: [
+					"AWS CodeCommit",
+					"AWS CodeBuild",
+					"AWS CodeDeploy",
+					"AWS CodePipeline"
+				],
+				answer: "AWS CodeDeploy",
+				explanation: "AWS CodeDeploy es un servicio que automatiza las implementaciones de código en instancias de Amazon EC2, instancias locales, funciones sin servidor de AWS Lambda o tareas de Amazon ECS."
+			},
+			{
+				question: "¿Qué es el 'Total Cost of Ownership' (TCO) en el contexto de AWS?",
+				options: [
+					"El costo total de la infraestructura física de AWS.",
+					"La suma de todos los gastos relacionados con la adquisición, operación y mantenimiento de un sistema de TI a lo largo de su vida útil.",
+					"El precio de una sola instancia de EC2.",
+					"El costo de la mano de obra para gestionar la infraestructura de AWS."
+				],
+				answer: "La suma de todos los gastos relacionados con la adquisición, operación y mantenimiento de un sistema de TI a lo largo de su vida útil.",
+				explanation: "El TCO es una estimación financiera de todos los costos directos e indirectos asociados con la compra, el despliegue y el uso de un sistema o componente de TI durante un período de tiempo."
+			},
+			{
+				question: "¿Qué servicio de AWS se utiliza para proporcionar una API RESTful para acceder a los servicios de backend?",
+				options: [
+					"Amazon SQS",
+					"Amazon SNS",
+					"Amazon API Gateway",
+					"AWS Direct Connect"
+				],
+				answer: "Amazon API Gateway",
+				explanation: "Amazon API Gateway es un servicio administrado que facilita a los desarrolladores la creación, publicación, mantenimiento, supervisión y protección de API a cualquier escala."
+			},
+			{
+				question: "¿Qué beneficio principal ofrece el uso de múltiples Zonas de Disponibilidad dentro de una Región de AWS?",
+				options: [
+					"Menor costo de los servicios.",
+					"Mayor rendimiento de la red.",
+					"Mayor tolerancia a fallos y disponibilidad.",
+					"Mayor control sobre la infraestructura física."
+				],
+				answer: "Mayor tolerancia a fallos y disponibilidad.",
+				explanation: "El uso de múltiples Zonas de Disponibilidad permite diseñar arquitecturas que pueden soportar fallos de un centro de datos entero sin interrupción del servicio, aumentando así la tolerancia a fallos y la disponibilidad."
+			},
+			{
+				question: "¿Qué servicio de AWS es una herramienta de visualización y análisis de datos que permite crear cuadros de mando interactivos?",
+				options: [
+					"Amazon Athena",
+					"Amazon Redshift",
+					"Amazon QuickSight",
+					"AWS Glue"
+				],
+				answer: "Amazon QuickSight",
+				explanation: "Amazon QuickSight es un servicio de inteligencia empresarial (BI) rápido y basado en la nube que permite crear y publicar paneles interactivos con capacidades de Machine Learning incorporadas."
+			},
+			{
+				question: "¿Cuál de los siguientes es un pilar del AWS Well-Architected Framework?",
+				options: [
+					"Innovación",
+					"Optimización de costos",
+					"Experiencia del cliente",
+					"Cumplimiento normativo"
+				],
+				answer: "Optimización de costos",
+				explanation: "El AWS Well-Architected Framework se basa en seis pilares: Excelencia Operacional, Seguridad, Fiabilidad, Eficiencia del Rendimiento, Optimización de Costos y Sostenibilidad."
+			},
+			{
+				question: "¿Qué servicio de AWS permite a los usuarios acceder a recursos de AWS desde una red local a través de una conexión VPN segura?",
+				options: [
+					"AWS Direct Connect",
+					"AWS Transit Gateway",
+					"AWS Site-to-Site VPN",
+					"Amazon VPC"
+				],
+				answer: "AWS Site-to-Site VPN",
+				explanation: "AWS Site-to-Site VPN permite crear una conexión segura entre tu red local y tu Amazon VPC a través de un túnel IPsec."
+			},
+			{
+				question: "¿Qué es un 'Servicio Administrado' en AWS?",
+				options: [
+					"Un servicio que el cliente debe configurar y mantener completamente.",
+					"Un servicio donde AWS es responsable de la infraestructura subyacente y el cliente solo se enfoca en la aplicación o los datos.",
+					"Un servicio que solo está disponible para clientes empresariales.",
+					"Un servicio que no requiere ninguna configuración por parte del usuario."
+				],
+				answer: "Un servicio donde AWS es responsable de la infraestructura subyacente y el cliente solo se enfoca en la aplicación o los datos.",
+				explanation: "En un servicio administrado (o servicio sin servidor, en muchos casos), AWS gestiona gran parte de la complejidad operativa, como el hardware, el sistema operativo, las copias de seguridad y el escalado, permitiendo al cliente concentrarse en la lógica de su negocio."
+			},
+			{
+				question: "¿Qué servicio de AWS se utiliza para la computación elástica, escalable y con capacidad de auto-recuperación para contenedores?",
+				options: [
+					"Amazon EC2",
+					"AWS Lambda",
+					"Amazon ECS (Elastic Container Service) y Amazon EKS (Elastic Kubernetes Service)",
+					"AWS Fargate"
+				],
+				answer: "Amazon ECS (Elastic Container Service) y Amazon EKS (Elastic Kubernetes Service)",
+				explanation: "Amazon ECS es un servicio de orquestación de contenedores totalmente administrado, y Amazon EKS es un servicio administrado de Kubernetes, ambos diseñados para ejecutar y escalar aplicaciones en contenedores en AWS."
+			},
+			{
+				question: "¿Qué herramienta o servicio de AWS ayuda a analizar los costos y el uso de AWS por centro de costos, equipo o proyecto?",
+				options: [
+					"AWS Cost Explorer",
+					"AWS Budgets",
+					"Etiquetas de asignación de costos (Cost Allocation Tags)",
+					"AWS Billing Dashboard"
+				],
+				answer: "Etiquetas de asignación de costos (Cost Allocation Tags)",
+				explanation: "Las etiquetas de asignación de costos son una forma de organizar tus recursos de AWS y sus costos en grupos lógicos. Puedes usarlas para desglosar tus costos por diferentes dimensiones en tus informes de facturación."
+			},
+			{
+				question: "¿Cuál es la función principal de Amazon CloudFront?",
+				options: [
+					"Almacenar objetos de forma duradera.",
+					"Balancear la carga entre instancias EC2.",
+					"Distribuir contenido web a usuarios de forma global con baja latencia.",
+					"Auditar las acciones realizadas en la cuenta de AWS."
+				],
+				answer: "Distribuir contenido web a usuarios de forma global con baja latencia.",
+				explanation: "Amazon CloudFront es un servicio de red de entrega de contenido (CDN) que distribuye contenido, incluidos objetos web, video y transmisiones en vivo, a través de una red global de ubicaciones de borde para reducir la latencia."
+			},
+			{
+				question: "¿Qué servicio de AWS proporciona una solución de almacenamiento de bloques que se puede adjuntar a instancias de Amazon EC2?",
+				options: [
+					"Amazon S3",
+					"Amazon EBS",
+					"Amazon EFS",
+					"Amazon Glacier"
+				],
+				answer: "Amazon EBS",
+				explanation: "Amazon Elastic Block Store (EBS) proporciona volúmenes de almacenamiento de bloques persistentes para su uso con instancias de Amazon EC2. Es como un disco duro virtual que se puede conectar a una instancia."
+			},
+			{
+				question: "¿Qué servicio de AWS se utiliza para enviar notificaciones push a dispositivos móviles, direcciones de correo electrónico o funciones Lambda?",
+				options: [
+					"Amazon SQS",
+					"Amazon SNS",
+					"Amazon Kinesis",
+					"AWS Step Functions"
+				],
+				answer: "Amazon SNS",
+				explanation: "Amazon Simple Notification Service (SNS) es un servicio de mensajería altamente disponible, seguro y duradero que permite la publicación de mensajes desde aplicaciones a suscriptores."
+			},
+			{
+				question: "¿Qué es el 'Principio de Privilegio Mínimo' en AWS IAM?",
+				options: [
+					"Otorgar a los usuarios el máximo nivel de acceso posible para facilitar la configuración.",
+					"Otorgar a los usuarios solo los permisos necesarios para realizar sus tareas.",
+					"Limitar el acceso a la cuenta de AWS solo al propietario de la cuenta.",
+					"Permitir el acceso público a todos los recursos para simplificar el desarrollo."
+				],
+				answer: "Otorgar a los usuarios solo los permisos necesarios para realizar sus tareas.",
+				explanation: "El principio de privilegio mínimo es una práctica de seguridad que consiste en otorgar a cada usuario o entidad los permisos mínimos necesarios para realizar su trabajo o función, y no más."
+			},
+			{
+				question: "¿Qué servicio de AWS se utiliza para la creación y gestión automatizada de plantillas de infraestructura como código?",
+				options: [
+					"AWS CloudFormation",
+					"AWS CodePipeline",
+					"AWS CodeDeploy",
+					"AWS Elastic Beanstalk"
+				],
+				answer: "AWS CloudFormation",
+				explanation: "AWS CloudFormation te permite modelar, aprovisionar y gestionar recursos de AWS e infraestructura de terceros, tratándolos como código. Esto automatiza la creación y gestión de tu infraestructura."
+			},
+			{
+				question: "¿Qué servicio de AWS ayuda a proteger las aplicaciones web de los ataques comunes de la web, como inyección SQL y scripting entre sitios?",
+				options: [
+					"AWS Shield",
+					"AWS WAF",
+					"Amazon GuardDuty",
+					"AWS Security Hub"
+				],
+				answer: "AWS WAF",
+				explanation: "AWS WAF (Web Application Firewall) ayuda a proteger tus aplicaciones web o API de ataques web comunes que podrían afectar la disponibilidad, comprometer la seguridad o consumir recursos excesivos."
+			},
+			{
+				question: "¿Qué tipo de ataque de seguridad se mitiga eficazmente con AWS Shield Advanced?",
+				options: [
+					"Malware en instancias EC2.",
+					"Ataques de denegación de servicio distribuido (DDoS).",
+					"Inyección SQL en aplicaciones web.",
+					"Robo de credenciales de usuario."
+				],
+				answer: "Ataques de denegación de servicio distribuido (DDoS).",
+				explanation: "AWS Shield es un servicio de protección contra DDoS administrado que protege las aplicaciones que se ejecutan en AWS. Shield Advanced ofrece protección contra DDoS más sofisticada para aplicaciones de misión crítica."
+			},
+			{
+				question: "¿Qué servicio de AWS se utiliza para el almacenamiento de datos en la nube con un acceso de latencia extremadamente baja y un rendimiento muy alto, ideal para cargas de trabajo intensivas en E/S?",
+				options: [
+					"Amazon S3",
+					"Amazon EBS Provisioned IOPS SSD",
+					"Amazon Glacier",
+					"Amazon EFS"
+				],
+				answer: "Amazon EBS Provisioned IOPS SSD",
+				explanation: "Los volúmenes de Amazon EBS con IOPS aprovisionadas (Provisioned IOPS SSD) están diseñados para cumplir con los requisitos de rendimiento de E/S de cargas de trabajo de bases de datos transaccionales, ofreciendo un rendimiento predecible y de baja latencia."
+			},
+			{
+				question: "¿Qué es un 'Rol de IAM' en AWS?",
+				options: [
+					"Una credencial de usuario a largo plazo.",
+					"Una identidad de IAM que se puede asumir para obtener permisos temporales para realizar acciones en recursos de AWS.",
+					"Un grupo de usuarios de IAM con permisos idénticos.",
+					"Un servicio para monitorizar los cambios en la configuración de los recursos."
+				],
+				answer: "Una identidad de IAM que se puede asumir para obtener permisos temporales para realizar acciones en recursos de AWS.",
+				explanation: "Un rol de IAM es una identidad de AWS que tiene permisos de política, pero no tiene credenciales de larga duración (como una contraseña o claves de acceso). Se utiliza para otorgar acceso temporal a usuarios, aplicaciones o servicios de AWS."
+			},
+			{
+				question: "¿Qué servicio de AWS proporciona un almacén de claves administrado para la creación y el control de claves de cifrado?",
+				options: [
+					"AWS Secrets Manager",
+					"AWS Certificate Manager",
+					"AWS Key Management Service (KMS)",
+					"AWS WAF"
+				],
+				answer: "AWS Key Management Service (KMS)",
+				explanation: "AWS Key Management Service (KMS) facilita la creación y el control de las claves de cifrado que se utilizan para cifrar sus datos."
+			},
+			{
+				question: "¿Cuál de los siguientes es un pilar del AWS Well-Architected Framework que se enfoca en la capacidad de un sistema para recuperarse de fallos y mantener la funcionalidad?",
+				options: [
+					"Seguridad",
+					"Fiabilidad",
+					"Eficiencia del Rendimiento",
+					"Excelencia Operacional"
+				],
+				answer: "Fiabilidad",
+				explanation: "El pilar de Fiabilidad del AWS Well-Architected Framework se centra en la capacidad de un sistema para recuperarse de fallas, adquirir recursos informáticos a demanda y mitigar interrupciones."
+			},
+			{
+				question: "¿Qué servicio de AWS es el más adecuado para almacenar objetos de gran tamaño, como copias de seguridad de bases de datos y archivos de video, a bajo costo con acceso infrecuente?",
+				options: [
+					"Amazon S3 Standard",
+					"Amazon S3 Glacier",
+					"Amazon EBS",
+					"Amazon EFS"
+				],
+				answer: "Amazon S3 Glacier",
+				explanation: "Amazon S3 Glacier es una clase de almacenamiento de Amazon S3 optimizada para datos archivados a largo plazo que se acceden con poca frecuencia. Es la opción más económica para el almacenamiento de archivos grandes a largo plazo."
+			},
+			{
+				question: "¿Qué servicio de AWS se utiliza para orquestar flujos de trabajo de microservicios o aplicaciones distribuidas?",
+				options: [
+					"Amazon SQS",
+					"Amazon SNS",
+					"AWS Step Functions",
+					"Amazon Kinesis"
+				],
+				answer: "AWS Step Functions",
+				explanation: "AWS Step Functions es un servicio de flujo de trabajo visual que te ayuda a usar microservicios para construir aplicaciones distribuidas, orquestar procesos de datos y automatizar tareas."
+			},
+			{
+				question: "¿Qué plan de soporte de AWS ofrece un Administrador Técnico de Cuentas (TAM) y soporte de casos ilimitado?",
+				options: [
+					"Basic Support",
+					"Developer Support",
+					"Business Support",
+					"Enterprise Support"
+				],
+				answer: "Enterprise Support",
+				explanation: "AWS Enterprise Support ofrece un Administrador Técnico de Cuentas (TAM) dedicado, soporte de casos ilimitado, revisiones de arquitectura y acceso a capacitaciones."
+			},
+			{
+				question: "¿Qué es el 'Servicio Compartido' en el modelo de responsabilidad compartida?",
+				options: [
+					"Servicios donde AWS y el cliente comparten por igual todas las responsabilidades.",
+					"Servicios donde AWS es responsable de más aspectos de la seguridad que en IaaS, como bases de datos administradas.",
+					"Servicios donde el cliente tiene más control y, por lo tanto, más responsabilidad de seguridad.",
+					"Servicios que son gratuitos para todos los usuarios."
+				],
+				answer: "Servicios donde AWS es responsable de más aspectos de la seguridad que en IaaS, como bases de datos administradas.",
+				explanation: "Los servicios compartidos (como RDS o Lambda, que son PaaS o SaaS) significan que AWS se encarga de una mayor parte de la pila de seguridad (como el sistema operativo subyacente de la base de datos o el entorno de ejecución de Lambda), mientras que el cliente se enfoca en la seguridad de los datos y la configuración de la aplicación."
+			},
+			{
+				question: "¿Qué servicio de AWS permite a las organizaciones analizar grandes volúmenes de datos usando SQL estándar en Amazon S3 sin cargar los datos a un clúster de base de datos?",
+				options: [
+					"Amazon Redshift",
+					"Amazon Athena",
+					"Amazon EMR",
+					"Amazon QuickSight"
+				],
+				answer: "Amazon Athena",
+				explanation: "Amazon Athena es un servicio de consulta interactivo que facilita el análisis de datos directamente en Amazon S3 utilizando SQL estándar. Es sin servidor, por lo que no hay infraestructura que gestionar."
+			},
+			{
+				question: "¿Qué característica de AWS ayuda a reducir los costos al permitir que los usuarios paguen por los recursos informáticos solo cuando se utilizan, en lugar de precomprar capacidad?",
+				options: [
+					"Reserva de capacidad (Reserved Capacity)",
+					"Pago por uso (Pay-as-you-go)",
+					"Tarifas por volumen (Volume-based pricing)",
+					"Facturación consolidada (Consolidated Billing)"
+				],
+				answer: "Pago por uso (Pay-as-you-go)",
+				explanation: "El modelo de pago por uso de AWS significa que solo pagas por los recursos que realmente utilizas, sin compromisos a largo plazo ni pagos iniciales, lo que ayuda a reducir los costos al evitar el aprovisionamiento excesivo."
+			},
+			{
+				question: "¿Qué servicio de AWS proporciona una base de datos relacional altamente compatible con MySQL y PostgreSQL, diseñada para la nube con un rendimiento y disponibilidad superiores?",
+				options: [
+					"Amazon RDS for MySQL",
+					"Amazon Aurora",
+					"Amazon DynamoDB",
+					"Amazon Redshift"
+				],
+				answer: "Amazon Aurora",
+				explanation: "Amazon Aurora es una base de datos relacional compatible con MySQL y PostgreSQL diseñada para la nube, que combina la velocidad y la disponibilidad de las bases de datos comerciales de alta gama con la simplicidad y la rentabilidad de las bases de datos de código abierto."
+			},
+			{
+				question: "¿Qué servicio de AWS permite a las organizaciones crear una conexión de red privada entre un centro de datos local y AWS utilizando líneas arrendadas?",
+				options: [
+					"AWS Site-to-Site VPN",
+					"AWS Direct Connect",
+					"Amazon VPC",
+					"AWS Transit Gateway"
+				],
+				answer: "AWS Direct Connect",
+				explanation: "AWS Direct Connect te permite establecer una conexión de red dedicada y privada entre tus instalaciones y AWS, utilizando líneas arrendadas en lugar de una VPN sobre Internet público."
+			},
+			{
+				question: "¿Cuál es el beneficio de la 'Facturación Consolidada' en AWS Organizations?",
+				options: [
+					"Permite tener facturas separadas para cada cuenta.",
+					"Simplifica la gestión de la facturación al combinar los cargos de varias cuentas de AWS en una sola factura.",
+					"Reduce el costo de todos los servicios de AWS.",
+					"Permite pagar los servicios de AWS con cualquier moneda."
+				],
+				answer: "Simplifica la gestión de la facturación al combinar los cargos de varias cuentas de AWS en una sola factura.",
+				explanation: "La facturación consolidada en AWS Organizations permite combinar el pago de varias cuentas de AWS en una sola cuenta de facturación, lo que simplifica la gestión de costos y puede llevar a descuentos por volumen."
+			},
+			{
+				question: "¿Qué servicio de AWS permite a los usuarios aprovisionar una red virtual aislada lógicamente donde pueden ejecutar recursos de AWS?",
+				options: [
+					"Amazon Route 53",
+					"AWS Direct Connect",
+					"Amazon Virtual Private Cloud (VPC)",
+					"AWS Transit Gateway"
+				],
+				answer: "Amazon Virtual Private Cloud (VPC)",
+				explanation: "Amazon VPC te permite lanzar recursos de AWS en una red virtual privada y aislada que tú defines, dándote control completo sobre tu entorno de red virtual."
+			},
+			{
+				question: "¿Qué servicio de AWS proporciona un almacén de datos seguro para secretos como contraseñas, claves API y credenciales de bases de datos?",
+				options: [
+					"AWS Key Management Service (KMS)",
+					"AWS Certificate Manager",
+					"AWS Secrets Manager",
+					"Amazon Macie"
+				],
+				answer: "AWS Secrets Manager",
+				explanation: "AWS Secrets Manager te ayuda a proteger el acceso a tus aplicaciones, servicios y recursos. El servicio te permite rotar, administrar y recuperar credenciales de bases de datos, claves de API y otros secretos durante su ciclo de vida."
+			},
+			{
+				question: "¿Qué servicio de AWS es una base de datos de almacenamiento de datos a escala de petabytes para el análisis de grandes conjuntos de datos?",
+				options: [
+					"Amazon RDS",
+					"Amazon DynamoDB",
+					"Amazon Redshift",
+					"Amazon Aurora"
+				],
+				answer: "Amazon Redshift",
+				explanation: "Amazon Redshift es un servicio de almacenamiento de datos totalmente administrado a escala de petabytes en la nube. Es un sistema de base de datos relacional optimizado para el procesamiento analítico en línea (OLAP) de grandes volúmenes de datos."
+			},
+			{
+				question: "¿Cuál es una herramienta para estimar costos en AWS antes de usarlo?",
+				options: [
+					"Cost Explorer",
+					"Billing Dashboard",
+					"Pricing Calculator",
+					"Trusted Advisor"
+				],
+				answer: "Pricing Calculator",
+				explanation: "El AWS Pricing Calculator es una herramienta gratuita de AWS que te permite estimar el costo mensual de los servicios que planeas usar, antes de implementarlos."
+			}
+
+			// Agrega más preguntas aquí hasta llegar a 50 o más.
+			// Asegúrate de que cada pregunta tenga:
+			// - question: El texto de la pregunta
+			// - options: Un array de cadenas con las opciones de respuesta
+			// - answer: La cadena exacta de la opción correcta
+			// - explanation: Una breve explicación de la respuesta correcta
+		];
+
+		let currentQuestionIndex = 0;
+		let correctAnswersCount = 0;
+		let incorrectAnswersCount = 0;
+		let answeredCurrentQuestion = false;
+		let errores_acumulados = Array();
+
+		const quizContainer = document.getElementById('quiz-container');
+		const questionNumberElem = document.getElementById('question-number');
+		const questionElem = document.getElementById('question');
+		const optionsElem = document.getElementById('options');
+		const feedbackElem = document.getElementById('feedback');
+		const explanationElem = document.getElementById('explanation');
+		const submitButton = document.getElementById('submit-answer');
+		const nextButton = document.getElementById('next-question');
+		const correctCountElem = document.getElementById('correct-count');
+		const incorrectCountElem = document.getElementById('incorrect-count');
+		const quizEndMessage = document.getElementById('quiz-end-message');
+		const finalScoreElem = document.getElementById('final-score');
+		const calificacionFin = document.getElementById('calificacion-final');
+		const erroresButton = document.getElementById('btn_errores');
+		const errorContainer = document.getElementById('quiz-error-container');
+
+		function errorLoad()
+		{
+			if(errores_acumulados.length>0)
+			{
+				quizContainer.style.display = 'none';
+				quizEndMessage.style.display = 'none';
+				quizEndMessage.style.display = 'none';
+
+				let txt ='';
+
+				errores_acumulados.forEach((error) =>{
+					txt+='<div class="question-text">';
+					txt+=error?.question;
+					txt+='</div>';
+
+					txt+='<div class="explanation_error">';
+					txt+=error?.explanation;
+					txt+='</div>';
+					txt+='<br><br>';
+				});
+
+				errorContainer.innerHTML=txt;
+				errorContainer.style.display='block';
+			}
+		}
+
+		function loadQuestion() {
+			if (currentQuestionIndex < questions.length) {
+				const q = questions[currentQuestionIndex];
+				questionNumberElem.textContent = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+				questionElem.textContent = q.question;
+				optionsElem.innerHTML = '';
+				q.options.forEach((option, index) => {
+					const label = document.createElement('label');
+					const input = document.createElement('input');
+					input.type = 'radio';
+					input.name = 'answer';
+					input.value = option;
+					input.id = `option${index}`;
+					label.appendChild(input);
+					label.appendChild(document.createTextNode(option));
+					optionsElem.appendChild(label);
+				});
+
+				feedbackElem.textContent = '';
+				feedbackElem.className = 'feedback'; // Reset classes
+				explanationElem.textContent = '';
+				explanationElem.style.display = 'none'; // Oculta la explicación por defecto
+				submitButton.style.display = 'inline-block';
+				submitButton.disabled = false;
+				nextButton.style.display = 'none';
+				answeredCurrentQuestion = false;
+
+			} else {
+				showQuizEnd();
+			}
+		}
+
+		function checkAnswer() {
+			if (answeredCurrentQuestion) return; // Prevent re-checking
+
+			const selectedOption = document.querySelector('input[name="answer"]:checked');
+			if (!selectedOption) {
+				feedbackElem.textContent = 'Por favor, selecciona una respuesta.';
+				feedbackElem.className = 'feedback incorrect';
+				return;
+			}
+
+			answeredCurrentQuestion = true;
+			submitButton.disabled = true; // Disable submit after answering
+
+			const q = questions[currentQuestionIndex];
+			if (selectedOption.value === q.answer) {
+				feedbackElem.textContent = '¡Correcto!';
+				feedbackElem.className = 'feedback correct';
+				correctAnswersCount++;
+			} else {
+				feedbackElem.textContent = `Incorrecto. La respuesta correcta es: ${q.answer}`;
+				feedbackElem.className = 'feedback incorrect';
+				incorrectAnswersCount++;
+				errores_acumulados.push(q);
+			}
+			explanationElem.textContent = `Explicación: ${q.explanation}`;
+			explanationElem.style.display = 'block'; // Muestra la explicación
+
+			updateScore();
+			nextButton.style.display = 'inline-block';
+		}
+
+		function nextQuestion() {
+			currentQuestionIndex++;
+			loadQuestion();
+		}
+
+		function updateScore() {
+			correctCountElem.textContent = correctAnswersCount;
+			incorrectCountElem.textContent = incorrectAnswersCount;
+		}
+
+		function showQuizEnd() {
+			quizContainer.style.display = 'none';
+			quizEndMessage.style.display = 'block';
+			finalScoreElem.textContent = `${correctAnswersCount} aciertos de ${questions.length} preguntas.`;
+
+			calif = (correctAnswersCount*100)/questions.length;
+
+			calificacionFin.textContent = parseInt(calif)/10;
+
+			if(incorrectAnswersCount>0) erroresButton.style.display = 'block';
+		}
+
+		submitButton.addEventListener('click', checkAnswer);
+		nextButton.addEventListener('click', nextQuestion);
+
+		// Cargar la primera pregunta al iniciar
+		loadQuestion();
+	</script>
+</body>
+</html>
