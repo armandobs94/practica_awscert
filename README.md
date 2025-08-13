@@ -19,8 +19,8 @@ El archivo `index.html` es una aplicación web simple que:
 
 # ¿Cómo usarlo?
 1. Clona este repositorio: git clone https://github.com/armandobs94/practica_awscert.git
-2.- Abre el archivo index.html en tu navegador.
-3.- Responde las preguntas y comprueba tus resultados.
+2. Abre el archivo index.html en tu navegador.
+3. Responde las preguntas y comprueba tus resultados.
 
 Notas
 Este simulacro es únicamente para práctica personal y no sustituye material oficial de AWS.
